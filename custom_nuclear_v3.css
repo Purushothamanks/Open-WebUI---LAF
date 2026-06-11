@@ -1,0 +1,92 @@
+/* 
+   RESTRICTED UI v3 - COMPATIBLE WITH NEW OPEN WEBUI
+   Standard CSS only (No :contains)
+*/
+
+/* 1. SIDEBAR & MENU LINKS (Admin/Technical) */
+a[href='/admin'], 
+a[href='/workspace'], 
+a[href='/documents'], 
+a[href='/prompts'], 
+a[href='/tools'], 
+a[href='/functions'], 
+a[href='/archive'], 
+a[href='/automation'], 
+a[href*='docs.openwebui.com'], 
+a[href='/settings/admin'], 
+a[href^='/admin'],
+/* Mobile specific or sidebar button variations */
+button[aria-label="Admin Panel"],
+a[aria-label="Admin Panel"],
+.sidebar-link[href="/admin"] {
+    display: none !important;
+}
+
+/* 2. PROFILE MENU RESTRICTION (Desktop & Mobile) */
+/* In the new version, the profile menu uses specific list items or buttons. 
+   We hide all except the one that typically contains Sign Out or is at the end.
+   More reliably, we target specific patterns if possible, or hide all and show Sign Out.
+*/
+div[role="menu"] > div > button,
+div[role="menu"] > div > a {
+    display: none !important; /* Hide all by default */
+}
+
+/* Show only the Sign Out button/link. 
+   Open WebUI typically uses the last item or a specific logout link.
+*/
+div[role="menu"] a[href="/auth"],
+div[role="menu"] button:last-child,
+div[role="menu"] a:last-child {
+    display: flex !important;
+}
+
+/* 3. SETTINGS MODAL TABS */
+/* Hide extra tabs in the settings modal */
+#settings-modal .tabs-nav button,
+#settings-modal .flex.gap-1 button {
+    display: none !important;
+}
+#settings-modal .tabs-nav button:first-child, /* Account */
+#settings-modal .tabs-nav button:last-child,  /* About */
+#settings-modal .flex.gap-1 button:first-child,
+#settings-modal .flex.gap-1 button:last-child {
+    display: inline-flex !important;
+}
+
+/* 4. AGGRESSIVE ADMIN/LABEL SUPPRESSION */
+[aria-label*="Admin"], 
+[id*="admin"], 
+.admin-only, 
+.admin-setting,
+[title*="Admin"] {
+    display: none !important;
+}
+
+/* 5. HEADER ICONS (Controls/Help) */
+button[aria-label='Controls'], 
+button[id='controls-button'], 
+button[aria-label='Help'],
+.top-control-btn {
+    display: none !important;
+}
+
+/* 6. ACTIVE USERS INDICATOR */
+.active-users-count, 
+#active-users-count, 
+[aria-label*='Active Users'], 
+.active-users-indicator { 
+    display: none !important; 
+}
+
+/* 7. LOGO & BRANDING REMOVAL */
+/* Hide sidebar logo and splash screen logo */
+#sidebar-logo,
+.sidebar-logo,
+#logo,
+#logo-her {
+    display: none !important;
+}
+
+/* 8. Ensure Sidebar is clean but visible */
+#sidebar { visibility: visible !important; }

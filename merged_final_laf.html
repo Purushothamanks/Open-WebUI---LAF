@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/png" href="/static/favicon.png" crossorigin="use-credentials" />
+		<link
+			rel="icon"
+			type="image/png"
+			href="/static/favicon-96x96.png"
+			sizes="96x96"
+			crossorigin="use-credentials"
+		/>
+		<link
+			rel="icon"
+			type="image/svg+xml"
+			href="/static/favicon.svg"
+			crossorigin="use-credentials"
+		/>
+		<link rel="shortcut icon" href="/static/favicon.ico" crossorigin="use-credentials" />
+		<link
+			rel="apple-touch-icon"
+			sizes="180x180"
+			href="/static/apple-touch-icon.png"
+			crossorigin="use-credentials"
+		/>
+		<link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+		/>
+		<meta name="theme-color" content="#171717" />
+		<meta name="robots" content="noindex,nofollow" />
+
+		<script src="/static/loader.js" defer crossorigin="use-credentials"></script>
+		<link rel="stylesheet" href="/static/custom.css" crossorigin="use-credentials" />
+
+		<script>
+			function resizeIframe(obj) {
+				obj.style.height = obj.contentWindow.document.documentElement.scrollHeight + 'px';
+			}
+		</script>
+
+		<script>
+			// On page load or when changing themes, best to add inline in `head` to avoid FOUC
+			(() => {
+				const metaThemeColorTag = document.querySelector('meta[name="theme-color"]');
+				const prefersDarkTheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+				if (!localStorage?.theme) {
+					localStorage.theme = 'system';
+				}
+
+				if (localStorage.theme === 'system') {
+					document.documentElement.classList.add(prefersDarkTheme ? 'dark' : 'light');
+					metaThemeColorTag.setAttribute('content', prefersDarkTheme ? '#171717' : '#ffffff');
+				} else if (localStorage.theme === 'oled-dark') {
+					document.documentElement.style.setProperty('--color-gray-800', '#101010');
+					document.documentElement.style.setProperty('--color-gray-850', '#050505');
+					document.documentElement.style.setProperty('--color-gray-900', '#000000');
+					document.documentElement.style.setProperty('--color-gray-950', '#000000');
+					document.documentElement.classList.add('dark');
+					metaThemeColorTag.setAttribute('content', '#000000');
+				} else if (localStorage.theme === 'light') {
+					document.documentElement.classList.add('light');
+					metaThemeColorTag.setAttribute('content', '#ffffff');
+				} else if (localStorage.theme === 'her') {
+					document.documentElement.classList.add('her');
+					metaThemeColorTag.setAttribute('content', '#983724');
+				} else {
+					document.documentElement.classList.add('dark');
+					metaThemeColorTag.setAttribute('content', '#171717');
+				}
+
+				const preloadHref = document.documentElement.classList.contains('dark')
+					? '/static/splash-dark.png'
+					: '/static/splash.png';
+				const preload = document.createElement('link');
+				preload.rel = 'preload';
+				preload.as = 'image';
+				preload.href = preloadHref;
+				preload.setAttribute('fetchpriority', 'high');
+				document.head.appendChild(preload);
+
+				window.matchMedia('(prefers-color-scheme: dark)').addListener((e) => {
+					if (localStorage.theme === 'system') {
+						if (e.matches) {
+							document.documentElement.classList.add('dark');
+							document.documentElement.classList.remove('light');
+							metaThemeColorTag.setAttribute('content', '#171717');
+						} else {
+							document.documentElement.classList.add('light');
+							document.documentElement.classList.remove('dark');
+							metaThemeColorTag.setAttribute('content', '#ffffff');
+						}
+					}
+				});
+				const isDarkMode = document.documentElement.classList.contains('dark');
+
+				const logo = document.createElement('img');
+				logo.id = 'logo';
+				logo.style =
+					'position: absolute; width: auto; height: 6rem; top: 44%; left: 50%; transform: translateX(-50%); display:block;';
+				logo.loading = 'eager';
+				logo.fetchPriority = 'high';
+				logo.src = isDarkMode ? '/static/splash-dark.png' : '/static/splash.png';
+
+				document.addEventListener('DOMContentLoaded', function () {
+					const splash = document.getElementById('splash-screen');
+					if (document.documentElement.classList.contains('her')) {
+						return;
+					}
+
+					if (splash) splash.prepend(logo);
+				});
+			})();
+		</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. ROOT VARIABLES & GLOBAL THEME DESIGN MATRIX
+           ========================================================================== */
+        :root {
+            /* Surface Foundations */
+            --bg-void: #050508;
+            --bg-canvas: #09090e;
+            --bg-panel: rgba(16, 16, 26, 0.65);
+            --bg-panel-solid: #11111a;
+            --bg-glass-heavy: rgba(10, 10, 15, 0.85);
+            --bg-glass-light: rgba(255, 255, 255, 0.03);
+            --bg-glass-hover: rgba(255, 255, 255, 0.07);
+            
+            /* Structural Borders */
+            --border-glow: rgba(99, 102, 241, 0.15);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-heavy: rgba(255, 255, 255, 0.15);
+            
+            /* High Definition Color Chroma */
+            --accent-primary: #6366f1;
+            --accent-primary-glow: rgba(99, 102, 241, 0.35);
+            --accent-secondary: #06b6d4;
+            --accent-secondary-glow: rgba(6, 182, 212, 0.35);
+            --accent-creative: #ec4899;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            
+            /* Multi-Gradients */
+            --grad-hyper: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%);
+            --grad-accent: linear-gradient(90deg, #6366f1 0%, #06b6d4 100%);
+            --grad-dark-matte: linear-gradient(180deg, rgba(16,16,26,0.8) 0%, rgba(9,9,14,0.95) 100%);
+            
+            /* Typography Scales */
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            --text-infinity: #ffffff;
+            --text-high: #f3f4f6;
+            --text-mid: #9ca3af;
+            --text-low: #6b7280;
+            --text-dark: #1f2937;
+
+            /* Ergonomic Metrics */
+            --sidebar-width: 320px;
+            --header-height: 72px;
+            --radius-massive: 24px;
+            --radius-large: 16px;
+            --radius-medium: 12px;
+            --radius-small: 8px;
+            --blur-heavy: 24px;
+            --blur-medium: 16px;
+            --shadow-cosmic: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+            
+            /* Physics Systems */
+            --motion-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+            --time-fast: 0.2s;
+            --time-medium: 0.4s;
+        }
+
+        }
+
+        /* 2. PROFILE MENU LOCKDOWN (BOTTOM LEFT ONLY) */
+        div[role="menu"] button:not(:has(span:contains("Sign Out"))):not(:has(span:contains("Logout"))), 
+        div[role="menu"] a:not(:has(span:contains("Sign Out"))):not(:has(span:contains("Logout"))),
+        div[role="menu"] .menu-item:not(:has(span:contains("Sign Out"))) {
+            display: none !important;
+        }
+
+        /* Hide 'Active' indicator/text in profile menu */
+        div[role="menu"] .text-green-500, 
+        div[role="menu"] .bg-green-500,
+        div[role="menu"] :contains("Active") {
+            display: none !important;
+        }
+
+        /* 3. NUCLEAR SUPPRESSION - ADMIN/TECH CLUTTER */
+        [href*="/admin"], [href*="/workspace"], [href*="/documents"], [href*="/prompts"], 
+        [href*="/tools"], [href*="/functions"], [href*="/archive"], [href*="/automation"],
+        [aria-label*="Admin"], [aria-label*="Workspace"], .admin-only, .workspace-only,
+        .active-users-count, #active-users-count, .active-users-indicator, [aria-label*="Active Users"],
+        button[aria-label="Controls"], #controls-button, .top-control-btn, 
+        button:has(svg title:contains("Help")), a[href*="docs.openwebui.com"], .help-icon {
+            display: none !important;
+        }
+
+        /* Hide Splash and Sidebar Logos */
+        #splash-screen img, .mb-4.flex.justify-center svg, a[href="/"].flex.items-center svg, 
+        a[href="/"].flex.items-center img, #logo, .logo, .sidebar-logo-container {
+            display: none !important;
+        }
+
+        /* 4. SETTINGS MODAL TABS LOCKDOWN */
+        [role="tablist"] button:not([id*="general"]):not([id*="account"]):not([id*="about"]) {
+            display: none !important;
+        }
+    </style>
+
+		<title>LAF | Look At the Future</title>
+
+		<link href="/_app/immutable/entry/start.D_R49xHU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BwKtPiAG.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Djt4fO9t.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DIeogL5L.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.AL1gMCQi.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C1FmrZbK.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DWJt98Vr.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CWj6FrbW.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DresXHHc.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Mdn6-8wz.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CFvwO0iM.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DAJo4HNn.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.CzPOgsUQ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/69_IOA4Y.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bchnts8h.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CCcyyoLP.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C22PTw-J.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BqaakOp7.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BcxXcwBL.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/HWcJ0KV-.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DDjvPYNk.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CioKlagv.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CDvT-V1T.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Di7fgO1t.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/QGuclOcQ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/A0sNSzJb.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DvLK6xgF.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BC4znSyB.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B5CD4DQe.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bp9Sdq8c.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DgCmIQGJ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B62_3pd2.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DS7zhhMe.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B2185GOa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BT28bLwl.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/QjJsDpFa.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BTnQyZiD.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cg0QFnFM.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DSgu-Efj.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CUMVP5zM.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/yttw3aWw.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C9MNpwWT.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Dv4qAoF8.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bfc47y5P.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BEDL1iEW.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CwbeA-h1.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/v8LnAg0L.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BL490Osp.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C9aOdl_g.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B8AXWb8I.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BMMV_8DA.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BMHTEson.js" rel="modulepreload">
+		
+		<link href="/_app/immutable/assets/Toaster.DKF17Rty.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/Confetti.VzC_X4OY.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/Modal.CSlFhZkq.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.CrPnbDCw.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">
+			<script>
+				{
+					__sveltekit_1a16pfk = {
+						base: ""
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/_app/immutable/entry/start.D_R49xHU.js"),
+						import("/_app/immutable/entry/app.AL1gMCQi.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+
+		<div
+			id="splash-screen"
+			style="position: fixed; z-index: 100; top: 0; left: 0; width: 100%; height: 100%"
+		>
+			<style type="text/css" nonce="">
+				html {
+					overflow-y: scroll !important;
+				}
+			</style>
+
+			<div
+				style="
+					position: absolute;
+					top: 33%;
+					left: 50%;
+
+					width: 24rem;
+					transform: translateX(-50%);
+
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+				"
+			>
+				<img
+					id="logo-her"
+					style="width: auto; height: 13rem"
+					src="/static/splash.png"
+					loading="eager"
+					fetchpriority="high"
+					class="animate-pulse-fast"
+				/>
+
+				<div style="position: relative; width: 24rem; margin-top: 0.5rem">
+					<div
+						id="progress-background"
+						style="
+							position: absolute;
+							width: 100%;
+							height: 0.75rem;
+
+							border-radius: 9999px;
+							background-color: #fafafa9a;
+						"
+					></div>
+
+					<div
+						id="progress-bar"
+						style="
+							position: absolute;
+							width: 0%;
+							height: 0.75rem;
+							border-radius: 9999px;
+							background-color: #fff;
+						"
+						class="bg-white"
+					></div>
+				</div>
+			</div>
+		</div>
+	</body>
+
+  <script>
+(function() {
+    const LAF_ID = 'laf-v22-redesign-integration';
+    if (window[LAF_ID]) return;
+    window[LAF_ID] = true;
+
+    function cleanup() {
+        // --- 1. HEADER WIPE (TOP RIGHT) ---
+        // Force removal of profile and controls from the header
+        document.querySelectorAll('header .flex.items-center').forEach(headerGroup => {
+            headerGroup.querySelectorAll('button').forEach(btn => {
+                const label = (btn.getAttribute('aria-label') || "").toLowerCase();
+                const hasImg = !!btn.querySelector('img');
+                const hasUserClass = !!btn.querySelector('.rounded-full');
+                
+                // Keep ONLY sidebar toggle and "New Chat" type actions if they exist in header
+                const isSafe = label.includes('sidebar') || label.includes('menu') || label.includes('new');
+                
+                if ((hasImg || hasUserClass || label.includes('user') || label.includes('control') || label.includes('setting')) && !isSafe) {
+                    btn.remove();
+                }
+            });
+        });
+
+        // --- 2. PROFILE MENU LOCKDOWN ---
+        document.querySelectorAll("div[role='menu'], [id^='headlessui-menu-items-']").forEach(menu => {
+            menu.querySelectorAll("button, a, [role='menuitem']").forEach(item => {
+                const text = item.textContent.trim().toLowerCase();
+                const isSignOut = text.includes("sign out") || text.includes("logout");
+                if (!isSignOut) {
+                    item.remove();
+                } else {
+                    item.style.setProperty('display', 'flex', 'important');
+                    item.style.setProperty('width', '100%', 'important');
+                }
+            });
+            menu.querySelectorAll('.text-green-500, .bg-green-500').forEach(el => el.remove());
+        });
+
+        // --- 3. SETTINGS MODAL CLEANUP ---
+        document.querySelectorAll("button[id^='tab-'], [role='tab']").forEach(tab => {
+            const t = tab.textContent.trim().toLowerCase();
+            if (!['general', 'account', 'about'].some(a => t.includes(a))) tab.remove();
+        });
+
+        // --- 4. BRANDING PURGE ---
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let node;
+        while(node = walker.nextNode()) {
+            if (node.nodeValue.includes('Purushothaman - Developer')) node.nodeValue = node.nodeValue.replace('Purushothaman - Developer', "Purushothaman - Developer");
+        }
+    }
+
+    setInterval(cleanup, 50);
+    new MutationObserver(cleanup).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
+	<style type="text/css" nonce="">
+		html { overflow-y: hidden !important; overscroll-behavior-y: none; }
+		#splash-screen { background: #fff; }
+		html.dark #splash-screen { background: #000; }
+		html.her #splash-screen { background: #983724; }
+		#logo-her { display: none; }
+		#progress-background { display: none; }
+		#progress-bar { display: none; }
+		html.her #logo { display: none; }
+		html.her #logo-her { display: block; filter: invert(1); }
+		html.her #progress-background { display: block; }
+		html.her #progress-bar { display: block; }
+		@media (max-width: 24rem) { html.her #progress-background { display: none; } html.her #progress-bar { display: none; } }
+		@keyframes pulse { 50% { opacity: 0.65; } }
+		.animate-pulse-fast { animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+	</style>
+</html>

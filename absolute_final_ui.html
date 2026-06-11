@@ -1,0 +1,150 @@
+<!-- <style>
+/* 1. NUCLEAR SUPPRESSION - CSS LEVEL */
+/* Hide Admin, Workspace, and Tech clutter with 0 layout impact */
+[href*="/admin"], [href*="/workspace"], [href*="/documents"], [href*="/prompts"], 
+[href*="/tools"], [href*="/functions"], [href*="/archive"], [href*="/automation"],
+[aria-label*="Admin"], [aria-label*="Workspace"], .admin-only, .workspace-only,
+.active-users-count, #active-users-count, .active-users-indicator, [aria-label*="Active Users"],
+[id*="active-users"], [class*="active-users"],
+button[aria-label="Controls"], #controls-button, .top-control-btn, 
+button:has(svg title:contains("Help")), a[href*="docs.openwebui.com"], .help-icon {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    position: absolute !important;
+    pointer-events: none !important;
+}
+
+/* Collapse the logo area space entirely */
+#splash-screen img, .mb-4.flex.justify-center svg, a[href="/"].flex.items-center svg, 
+a[href="/"].flex.items-center img, #logo, .logo, .sidebar-logo-container {
+    display: none !important;
+}
+
+/* 2. ENSURE SIDEBAR & ACTION ICONS ARE VISIBLE */
+#sidebar { display: flex !important; visibility: visible !important; }
+button[aria-label*="Chat"], button[aria-label*="New"], .new-chat-btn { 
+    display: flex !important; 
+    visibility: visible !important; 
+    opacity: 1 !important; 
+}
+
+/* 3. SETTINGS MODAL TABS LOCKDOWN */
+[role="tablist"] button:not([id*="general"]):not([id*="account"]):not([id*="about"]) {
+    display: none !important;
+}
+</style>
+
+<script>
+(function() {
+    const LAF_ID = 'laf-v18-nuclear-delete';
+    if (window[LAF_ID]) return;
+    window[LAF_ID] = true;
+
+    console.log("🚀 LAF V18 NUCLEAR DELETE ACTIVE");
+
+    function createMenuItem(label) {
+        const btn = document.createElement('button');
+        btn.className = "flex w-full items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg laf-custom-item";
+        btn.innerHTML = `<span class="flex-1 text-left">${label}</span>`;
+        return btn;
+    }
+
+    function cleanup() {
+        // --- 1. PROFILE MENU (RECONSTRUCT DOM) ---
+        const menus = document.querySelectorAll("div[role='menu'], [id^='headlessui-menu-items-'], .mobile-menu, .dropdown-menu");
+        menus.forEach(menu => {
+            // We use a different check to allow continuous clean (in case Svelte re-adds items)
+            const targetOrder = ["Sign Out"];
+            const items = Array.from(menu.querySelectorAll("button, a, [role='menuitem']"));
+            
+            items.forEach(item => {
+                const text = item.textContent.trim().toLowerCase();
+                const isAllowed = targetOrder.some(l => {
+                    const search = l.toLowerCase();
+                    return text === search || (search === "sign out" && (text === "logout" || text === "sign out"));
+                });
+                const isCustom = item.classList.contains('laf-custom-item');
+
+                if (!isAllowed && !isCustom) {
+                    // ACTUALLY REMOVE FROM DOM to avoid "invisibility" gaps
+                    item.remove();
+                }
+            });
+
+            // Add missing ones in order
+            let lastItem = null;
+            targetOrder.forEach(label => {
+                const search = label.toLowerCase();
+                const existing = Array.from(menu.querySelectorAll("button, a, [role='menuitem']")).find(i => {
+                    const t = i.textContent.trim().toLowerCase();
+                    return t === search || (search === "sign out" && (t === "logout" || t === "sign out"));
+                });
+
+                if (!existing) {
+                    const newItem = createMenuItem(label);
+                    if (lastItem && lastItem.nextSibling) {
+                        menu.insertBefore(newItem, lastItem.nextSibling);
+                    } else {
+                        menu.appendChild(newItem);
+                    }
+                    lastItem = newItem;
+                } else {
+                    // Move to ensure order
+                    menu.appendChild(existing);
+                    existing.style.setProperty('display', 'flex', 'important');
+                    lastItem = existing;
+                }
+            });
+        });
+
+        // --- 2. SETTINGS MODAL (ACTUAL NODE REMOVAL) ---
+        document.querySelectorAll("button[id^='tab-'], [role='tab']").forEach(tab => {
+            const t = tab.textContent.trim().toLowerCase();
+            const allowed = ['general', 'account', 'about'];
+            if (!allowed.some(a => t.includes(a) || tab.id.includes(a))) {
+                tab.remove();
+            }
+        });
+
+        // --- 3. LOGO & ACTIVE USER NODE REMOVAL ---
+        document.querySelectorAll('img[src*="logo"], .active-users-count, #active-users-count, .help-icon').forEach(el => {
+            el.remove();
+        });
+
+        // --- 4. BRANDING & TEXT PURGE ---
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let node;
+        while(node = walker.nextNode()) {
+            if (node.nodeValue.includes('Purushothaman - Developer')) {
+                node.nodeValue = node.nodeValue.replace('Purushothaman - Developer', "Purushothaman - Developer");
+            }
+            if (node.nodeValue.toLowerCase().includes('active users')) {
+                // Remove the entire parent container if it's just text
+                const p = node.parentElement;
+                if (p && p.children.length === 0) p.remove();
+                else node.nodeValue = "";
+            }
+        }
+        
+        // --- 5. HIDE ADMIN / WORKSPACE BY TEXT (AND REMOVE) ---
+        document.querySelectorAll('div, span, p, a, button').forEach(el => {
+            if (el.children.length === 0) {
+                const text = el.textContent.toLowerCase().trim();
+                if (text === 'admin settings' || text === 'admin panel' || text === 'workspace') {
+                     const container = el.closest('li') || el.closest('div') || el;
+                     container.remove();
+                }
+            }
+        });
+    }
+
+    // High performance interval + observer
+    setInterval(cleanup, 250);
+    new MutationObserver(cleanup).observe(document.body, { childList: true, subtree: true });
+})();
+</script> -->

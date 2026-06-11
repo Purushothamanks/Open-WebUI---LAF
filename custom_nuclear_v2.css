@@ -1,0 +1,69 @@
+/* LAF FINAL CUSTOM STYLES - RESTRICTED UI (DESKTOP & MOBILE) */
+
+/* 1. Hide Admin/Technical Links by URL Patterns */
+a[href='/admin'], 
+a[href='/workspace'], 
+a[href='/documents'], 
+a[href='/prompts'], 
+a[href='/tools'], 
+a[href='/functions'], 
+a[href='/archive'], 
+a[href='/automation'], 
+a[href*='docs.openwebui.com'], 
+a[href='/settings/admin'], 
+a[href^='/admin'] {
+    display: none !important;
+}
+
+/* 2. Aggressive Text-Based Suppression (Handles dynamic menus) */
+[aria-label*="Admin"], 
+[id*="admin"], 
+.admin-only, 
+button:has(span:contains("Admin")), 
+a:has(span:contains("Admin")), 
+.admin-setting {
+    display: none !important;
+}
+
+/* 3. Mobile Sidebar/Menu Specific Fixes */
+/* In new versions, mobile menus often use different classes or are inside portals */
+#mobile-sidebar, 
+.mobile-menu, 
+[aria-label*="Menu"] a[href='/admin'],
+[aria-label*="Menu"] a[href='/workspace'],
+button[aria-label="Toggle Sidebar"] + div a[href='/admin'] {
+    display: none !important;
+}
+
+/* 4. Profile Menu Restriction (Desktop & Mobile) */
+/* Hide everything in the profile menu except Sign Out */
+div[role="menu"] button:not(:has(span:contains("Sign Out"))), 
+div[role="menu"] a:not(:has(span:contains("Sign Out"))) {
+    display: none !important;
+}
+
+/* 5. Hide extra header icons */
+button[aria-label='Controls'], 
+button[id='controls-button'], 
+.top-control-btn, 
+button:has(svg title:contains('Controls')), 
+button:has(svg title:contains('Help')) {
+    display: none !important;
+}
+
+/* 6. Active Users & Indicators */
+.active-users-count, 
+#active-users-count, 
+[aria-label*='Active Users'], 
+.active-users-indicator { 
+    display: none !important; 
+}
+
+/* 7. Settings Modal Tabs Restriction */
+/* Hide all tabs in settings EXCEPT Account and About */
+#settings-modal .tabs-nav button:not(:contains("Account")):not(:contains("About")) {
+    display: none !important;
+}
+
+/* 8. Ensure Sidebar stays clean but functional */
+#sidebar { display: flex !important; visibility: visible !important; }
