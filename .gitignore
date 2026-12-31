@@ -34,3 +34,7 @@ yarn-error.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Security: never commit user-data scripts with credentials
+final_user_data.sh
+
